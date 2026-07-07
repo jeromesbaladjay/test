@@ -1,220 +1,1253 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Marriage Certificate</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Playfair Display', serif;
-      background: #f2f2e9;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-      overflow: hidden; /* Prevent scrolling */
-      position: relative; /* Allow positioning of the form even when keyboard is up */
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The First, But Never the Last</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
 
-    .card {
-      background: #fffdf6;
-      padding: 20px;
-      border: 4px solid #d4af37;
-      border-radius: 8px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-      width: 95%;
-      max-width: 360px;
-      text-align: center;
-      box-sizing: border-box;
-      position: absolute;
-      top: 50%; /* Position the form at the center of the screen */
-      left: 50%;
-      transform: translate(-50%, -50%); /* Center the form */
-      transition: top 0.3s ease; /* Smooth transition for moving form */
-    }
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --bg: #110107; /* Deepest magenta/black */
+            --charcoal: #121212;
+            --crimson: #8b0000;
+            --burgundy: #4a0404;
+            --rosegold: #ff4d6d; /* Adjusted to match the hot pink/magenta */
+            --rosegold-light: rgba(255, 77, 109, 0.3);
+            --text-main: #f0f0f0;
+            --text-muted: #a0a0a0;
+            
+            --font-title: 'Great Vibes', cursive;
+            --font-body: 'Cormorant Garamond', serif;
+            --font-sans: 'Poppins', sans-serif;
 
-    /* Certificate Styling */
-    .certificate h1 {
-      font-family: 'Great Vibes', cursive;
-      font-size: 2rem;
-      color: #b2921f;
-      margin: 0;
-    }
+            --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
+            --ease-cinematic: cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-    .certificate h2 {
-      font-size: 1rem;
-      font-style: italic;
-      margin: 5px 0 15px;
-      color: #555;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    .names {
-      font-size: 1.2rem;
-      font-weight: bold;
-      margin: 15px 0;
-    }
+        html, body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            overscroll-behavior: none;
+            width: 100%;
+        }
 
-    .message {
-      font-size: 0.9rem;
-      margin-top: 8px;
-      font-style: italic;
-      color: #444;
-    }
+        ::selection {
+            background: var(--rosegold);
+            color: #fff;
+        }
 
-    .fingerprints {
-      display: flex;
-      justify-content: space-around;
-      margin-top: 30px;
-    }
+        /* ==========================================================================
+           2. GLOBAL EFFECTS (Background, Particles, Floral Frame)
+           ========================================================================== */
+        
+        .magenta-glow {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            /* Matches the bright smoky top-center and moody bottom of your reference image */
+            background: radial-gradient(ellipse at 50% -10%, rgba(220, 40, 110, 0.35) 0%, transparent 70%),
+                        radial-gradient(circle at 80% 80%, rgba(120, 10, 60, 0.3) 0%, transparent 60%),
+                        radial-gradient(circle at 10% 90%, rgba(80, 5, 40, 0.3) 0%, transparent 50%);
+            z-index: -5;
+            pointer-events: none;
+        }
 
-    .fingerprints div {
-      text-align: center;
-    }
+        .grunge-texture {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            /* A subtle dusty/scratched texture to mimic the canvas feel */
+            background-image: url('https://images.unsplash.com/photo-1601662528567-526cd06f6582?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover;
+            opacity: 0.15;
+            mix-blend-mode: overlay;
+            z-index: -4;
+            pointer-events: none;
+        }
 
-    .fingerprints img {
-      width: 80px;
-      height: 80px;
-    }
+        .floral-frame {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -3;
+            pointer-events: none;
+            animation: slow-breathe 20s infinite alternate var(--ease-cinematic);
+            will-change: transform;
+        }
 
-    .footer-line {
-      margin-top: 25px;
-      border-top: 1px solid #999;
-      width: 80%;
-      margin-left: auto;
-      margin-right: auto;
-    }
+        /* Individual roses placed in the corners to match the uploaded image */
+        .floral-frame .rose {
+            position: absolute;
+            width: 75vmin; height: 75vmin;
+            background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=800&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            border-radius: 50%;
+            /* Shifts red to pink/magenta, boosts saturation and contrast */
+            filter: hue-rotate(-25deg) saturate(1.6) brightness(1.1) contrast(1.4);
+            mix-blend-mode: lighten; /* Removes the black background of the rose image naturally */
+            /* Fades the hard edges of the square image into a soft circle */
+            -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 65%);
+            mask-image: radial-gradient(circle, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 65%);
+            opacity: 0.9;
+        }
 
-    /* Form Styling */
-    .form {
-      text-align: left;
-      font-family: 'Poppins', sans-serif;
-    }
+        /* Pushing roses perfectly into the corners */
+        .rose.top-left { top: -25vmin; left: -25vmin; transform: rotate(15deg); }
+        .rose.top-right { top: -25vmin; right: -25vmin; transform: rotate(115deg); }
+        .rose.bottom-left { bottom: -25vmin; left: -25vmin; transform: rotate(-35deg); }
+        .rose.bottom-right { bottom: -25vmin; right: -25vmin; transform: rotate(-120deg); }
 
-    label {
-      display: block;
-      margin-top: 10px;
-      font-weight: bold;
-      font-size: 0.9rem;
-    }
+        @keyframes slow-breathe {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.03); }
+        }
 
-    input {
-      width: 100%;
-      padding: 8px;
-      margin: 5px 0 12px;
-      border-radius: 6px;
-      border: 1px solid #bbb;
-      font-size: 0.9rem;
-    }
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -2; /* Floats over the flowers and texture */
+            pointer-events: none;
+        }
 
-    .submit-btn {
-      width: auto; /* Change from 100% to auto to allow it to shrink */
-      padding: 10px 20px; /* Add horizontal padding */
-      margin-top: 15px;
-      margin-left: 0; /* Align it to the left */
-      background: #d4af37;
-      border: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: bold;
-      color: white;
-      cursor: pointer;
-      transition: background 0.3s ease;
-      display: block; /* Ensure it is visible by default */
-    }
+        .vignette {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, transparent 40%, var(--bg) 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
 
-    .submit-btn:hover {
-      background: #b2921f;
-    }
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9997;
+        }
 
-    /* Mobile Only */
-    @media (min-width: 600px) {
-      body {
-        display: none; /* hide on larger screens */
-      }
-    }
-  </style>
+        /* ==========================================================================
+           3. LOADER
+           ========================================================================== */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s var(--ease-cinematic), visibility 1.5s;
+        }
+        .loader-bloom {
+            width: 0px; height: 0px;
+            box-shadow: 0 0 50px 20px var(--rosegold);
+            border-radius: 50%;
+            animation: bloom-pulse 2s infinite alternate var(--ease-apple);
+        }
+        @keyframes bloom-pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 1; box-shadow: 0 0 80px 40px var(--rosegold); }
+        }
+        body.loaded #loader {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* ==========================================================================
+           4. SECTIONS COMMON
+           ========================================================================== */
+        section {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5vw;
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translate3d(0, 40px, 0);
+            transition: opacity 1.2s var(--ease-cinematic), transform 1.2s var(--ease-cinematic);
+            will-change: opacity, transform;
+        }
+        .reveal-up.in-view {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        /* ==========================================================================
+           5. HERO SECTION
+           ========================================================================== */
+        #hero {
+            height: 100vh;
+            text-align: center;
+        }
+        .hero-title {
+            font-family: var(--font-title);
+            font-size: clamp(3rem, 8vw, 8rem);
+            color: transparent;
+            background: linear-gradient(45deg, #fff, var(--rosegold), #fff);
+            background-size: 200% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            opacity: 0;
+            filter: blur(10px);
+            animation: title-reveal 3s var(--ease-cinematic) forwards 1s, gradient-shift 5s linear infinite;
+            font-weight: 400;
+            line-height: 1.2;
+            text-shadow: 0 0 40px rgba(255, 77, 109, 0.4);
+        }
+        @keyframes title-reveal {
+            to { opacity: 1; filter: blur(0); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: fade-in 2s forwards 3.5s;
+        }
+        .scroll-indicator span {
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+        }
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--rosegold), transparent);
+            animation: scroll-bob 2s infinite var(--ease-apple);
+            transform-origin: top;
+        }
+        @keyframes scroll-bob {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            50.1% { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+        @keyframes fade-in { to { opacity: 1; } }
+
+        /* ==========================================================================
+           6. MUSIC SECTION (VINYL PLAYER)
+           ========================================================================== */
+        #music-lock {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10;
+        }
+        .record-player-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            z-index: 20;
+        }
+        .vinyl-wrapper {
+            position: relative;
+            width: min(300px, 60vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 0 10px rgba(25,25,25,0.5);
+            background: #111;
+            cursor: pointer;
+            transition: transform 0.5s var(--ease-apple), box-shadow 0.5s;
+        }
+        .vinyl-wrapper:hover {
+            transform: scale(1.02) translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9), 0 0 20px rgba(255,77,109,0.3);
+        }
+        .vinyl-record {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: repeating-radial-gradient(
+                #111 0%, #111 2%, #0a0a0a 2%, #0a0a0a 4%
+            );
+            position: relative;
+            overflow: hidden;
+        }
+        .vinyl-record::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.1) 45deg, transparent 90deg, transparent 180deg, rgba(255,255,255,0.1) 225deg, transparent 270deg);
+            border-radius: 50%;
+        }
+        .vinyl-center {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 35%; height: 35%;
+            border-radius: 50%;
+            background: var(--burgundy);
+            border: 2px solid #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        .vinyl-hole {
+            width: 10px; height: 10px;
+            background: var(--bg);
+            border-radius: 50%;
+        }
+        .tonearm {
+            position: absolute;
+            top: -20px; right: -30px;
+            width: 100px; height: 150px;
+            transform-origin: 80% 20%;
+            transform: rotate(-30deg);
+            transition: transform 1.5s var(--ease-apple);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .tonearm::before {
+            content: '';
+            position: absolute;
+            top: 20%; left: 80%;
+            width: 30px; height: 30px;
+            background: #333;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+        .tonearm::after { /* The arm */
+            content: '';
+            position: absolute;
+            top: 20%; left: 80%;
+            width: 4px; height: 120px;
+            background: linear-gradient(to right, #aaa, #ddd, #aaa);
+            transform-origin: top center;
+            transform: rotate(20deg);
+            border-radius: 2px;
+        }
+        .tonearm-head {
+            position: absolute;
+            bottom: -5px; left: 10px;
+            width: 15px; height: 25px;
+            background: #222;
+            transform: rotate(20deg);
+            border-radius: 3px;
+        }
+        
+        .is-playing .vinyl-record {
+            animation: spin 4s linear infinite;
+        }
+        .is-playing .tonearm {
+            transform: rotate(15deg);
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .play-instruction {
+            font-family: var(--font-sans);
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            transition: opacity 0.5s;
+        }
+        .is-playing ~ .play-instruction {
+            opacity: 0;
+        }
+
+        /* ==========================================================================
+           7. MEMORY GALLERY (FLORAL COMPOSITION)
+           ========================================================================== */
+        #gallery {
+            min-height: 150vh; /* Extra height for scroll feel */
+            justify-content: flex-start;
+            padding-top: 20vh;
+        }
+        .gallery-container {
+            position: relative;
+            width: 100vmin;
+            max-width: 900px;
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Center Projector */
+        .center-video-wrapper {
+            position: relative;
+            width: 35%;
+            aspect-ratio: 4/5;
+            z-index: 10;
+            border-radius: 12px;
+            padding: 8px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+            backdrop-filter: blur(10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.2);
+            transition: transform 0.6s var(--ease-apple), box-shadow 0.6s;
+        }
+        .center-video-wrapper:hover {
+            transform: scale(1.05);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.3), 0 0 30px rgba(255,77,109,0.3);
+        }
+        .projector-video {
+            width: 100%; height: 100%;
+            border-radius: 6px;
+            object-fit: cover;
+            filter: sepia(0.3) contrast(1.1) brightness(0.9);
+            background: #111; /* Fallback */
+        }
+        /* Projector effects */
+        .projector-beam {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 200%; height: 200%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+            pointer-events: none;
+            mix-blend-mode: screen;
+            animation: flicker 3s infinite alternate;
+        }
+        @keyframes flicker {
+            0% { opacity: 0.8; }
+            5% { opacity: 0.5; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Petal Images (Surrounding) */
+        .petal-img {
+            position: absolute;
+            width: 18%;
+            aspect-ratio: 3/4;
+            border-radius: 8px;
+            padding: 4px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transform-origin: center;
+            opacity: 0;
+            transition: all 0.8s var(--ease-apple);
+            cursor: pointer;
+            z-index: 5;
+            overflow: hidden;
+        }
+        .petal-img .img-inner {
+            width: 100%; height: 100%;
+            border-radius: 4px;
+            background-color: #222;
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(30%) sepia(20%);
+            transition: filter 0.5s, transform 0.5s;
+        }
+        .petal-img:hover {
+            z-index: 20;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 20px var(--rosegold-light);
+        }
+        .petal-img:hover .img-inner {
+            filter: grayscale(0%) sepia(0%);
+            transform: scale(1.05);
+        }
+
+        /* Floral layout classes dynamically assigned via JS, but base animation here */
+        .gallery-container.bloom .petal-img {
+            opacity: 1;
+        }
+
+        /* ==========================================================================
+           8. LIGHTBOX
+           ========================================================================== */
+        #lightbox {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(5,5,5,0.95);
+            backdrop-filter: blur(15px);
+            z-index: 20000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s var(--ease-cinematic);
+        }
+        #lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #lightbox-img {
+            max-width: 85vw;
+            max-height: 85vh;
+            border-radius: 8px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9);
+            transform: scale(0.9);
+            transition: transform 0.5s var(--ease-apple);
+        }
+        #lightbox.active #lightbox-img {
+            transform: scale(1);
+        }
+        .lightbox-close, .lightbox-prev, .lightbox-next {
+            position: absolute;
+            color: #fff;
+            font-family: var(--font-sans);
+            font-size: 2rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 20px;
+            transition: color 0.3s, transform 0.3s;
+            z-index: 20001;
+        }
+        .lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
+            color: var(--rosegold);
+            transform: scale(1.2);
+        }
+        .lightbox-close { top: 20px; right: 30px; }
+        .lightbox-prev { left: 20px; top: 50%; transform: translateY(-50%); }
+        .lightbox-next { right: 20px; top: 50%; transform: translateY(-50%); }
+
+        /* ==========================================================================
+           9. INTERACTIVE LETTER
+           ========================================================================== */
+        #letter {
+            padding-top: 10vh;
+            padding-bottom: 20vh;
+            perspective: 1500px;
+        }
+        .envelope-wrapper {
+            position: relative;
+            width: min(800px, 90vw);
+            margin: 0 auto;
+            transition: transform 1s var(--ease-cinematic);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .envelope {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3/2;
+            background: #e6dfd5;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 0 100px rgba(100,80,60,0.1);
+            border-radius: 4px;
+            transition: background 1s 0.8s, box-shadow 1s 0.8s;
+        }
+        /* Envelope Flaps */
+        .flap {
+            position: absolute;
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+        .flap-left {
+            clip-path: polygon(0 0, 50% 50%, 0 100%);
+            background: #d8cebe;
+            z-index: 3;
+            box-shadow: inset -5px 0 20px rgba(0,0,0,0.05);
+        }
+        .flap-right {
+            clip-path: polygon(100% 0, 50% 50%, 100% 100%);
+            background: #d8cebe;
+            z-index: 3;
+        }
+        .flap-bottom {
+            clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+            background: #e2d7c8;
+            z-index: 4;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        }
+        .flap-top {
+            clip-path: polygon(0 0, 100% 0, 50% 50%);
+            background: #eee4d5;
+            z-index: 6;
+            transform-origin: top;
+            transition: transform 1.2s var(--ease-apple), z-index 0s 0.6s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px; height: 60px;
+            background: radial-gradient(circle at 30% 30%, #c9184a, var(--crimson));
+            border-radius: 50%;
+            z-index: 7;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3), inset 0 2px 5px rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: transform 0.3s, opacity 0.5s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .wax-seal::after {
+            content: 'J&U';
+            font-family: var(--font-title);
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+            text-shadow: 0px 1px 1px rgba(0,0,0,0.5);
+        }
+        .wax-seal:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+        /* The Paper */
+        .paper-container {
+            position: absolute;
+            top: 5%; left: 5%;
+            width: 90%; 
+            height: 90%;
+            background: #fbf8f1;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: 2; /* Inside envelope initially */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-radius: 2px;
+            padding: clamp(2rem, 5vw, 5rem);
+            color: #2a2a2a;
+            overflow: hidden; /* Hide text before open */
+            transition: all 1.5s var(--ease-apple);
+            /* Initial state: tucked inside */
+        }
+        
+        /* Opening Animations */
+        .envelope-wrapper.is-open .wax-seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .envelope-wrapper.is-open .flap-top {
+            transform: rotateX(180deg);
+            z-index: 1; /* Drop behind paper */
+        }
+        .envelope-wrapper.is-open .envelope {
+            background: transparent;
+            box-shadow: none;
+        }
+        .envelope-wrapper.is-open .flap {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s 0.8s;
+        }
+        .envelope-wrapper.is-open .paper-container {
+            position: relative; /* Change to normal document flow */
+            z-index: 20;
+            top: 0; left: 50%;
+            width: clamp(300px, 85vw, 1200px);
+            height: auto; /* Allow growth */
+            min-height: 60vh;
+            margin-top: 50px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 40px rgba(255,255,255,0.05);
+            /* Center it */
+            transform: translateX(-50%);
+        }
+
+        /* Letter Typography */
+        .letter-content {
+            opacity: 0;
+            transition: opacity 1s 1.5s;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .envelope-wrapper.is-open .letter-content {
+            opacity: 1;
+        }
+        
+        .cursive-text {
+            font-family: var(--font-title);
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            color: var(--burgundy);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .body-text {
+            font-family: var(--font-body);
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            line-height: 2;
+            color: #333;
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+        .signature {
+            text-align: right;
+            margin-top: 3rem;
+        }
+        .signature .cursive-text {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+        }
+
+        /* Handwriting effect */
+        .ink-line {
+            display: inline-block;
+            overflow: hidden;
+            vertical-align: top;
+            /* Animation applied via JS */
+        }
+        .ink-reveal {
+            display: block;
+            opacity: 0;
+            transform: translateY(10px) scale(0.98);
+            filter: blur(4px);
+            transition: opacity 1.5s var(--ease-apple), transform 1.5s var(--ease-apple), filter 1.5s var(--ease-apple);
+        }
+        .ink-reveal.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Floral corners for paper */
+        .paper-decor {
+            position: absolute;
+            width: 150px; height: 150px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        .decor-tl { top: 10px; left: 10px; transform: rotate(0deg); }
+        .decor-br { bottom: 10px; right: 10px; transform: rotate(180deg); }
+
+
+        /* ==========================================================================
+           10. OUTRO SECTION
+           ========================================================================== */
+        #outro {
+            height: 100vh;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(255,77,109,0.05) 0%, transparent 70%);
+        }
+        .outro-text {
+            font-family: var(--font-body);
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            color: var(--text-main);
+            max-width: 800px;
+            line-height: 1.6;
+            opacity: 0;
+            filter: blur(10px);
+            transition: all 2s var(--ease-cinematic);
+        }
+        .outro-text.in-view {
+            opacity: 1;
+            filter: blur(0);
+        }
+        .outro-text span {
+            display: block;
+            margin-top: 1rem;
+            font-family: var(--font-title);
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: var(--rosegold);
+        }
+
+        /* ==========================================================================
+           11. RESPONSIVE UTILITIES
+           ========================================================================== */
+        @media (max-width: 768px) {
+            .gallery-container { width: 130vmin; } /* Expand composition on mobile */
+            .center-video-wrapper { width: 40%; }
+            .petal-img { width: 22%; }
+            .flap-left, .flap-right, .flap-bottom, .flap-top { border-radius: 2px; }
+            .envelope { aspect-ratio: 4/3; }
+        }
+        @media (max-width: 480px) {
+            .gallery-container { width: 150vmin; } 
+            .center-video-wrapper { width: 45%; }
+            .petal-img { width: 25%; }
+            .envelope { aspect-ratio: 1/1; }
+        }
+
+    </style>
 </head>
 <body>
 
-  <!-- Survey Form -->
-  <div class="card" id="formCard">
-    <h2 style="text-align:center;">Quick Survey</h2>
-    <div class="form">
-      <label for="sender">Your Name:</label>
-      <input type="text" id="sender" placeholder="Enter Sender's Name">
+    <!-- Atmospheric Lighting -->
+    <div class="magenta-glow"></div>
+    <!-- Canvas Texture / Grunge -->
+    <div class="grunge-texture"></div>
 
-      <label for="yourname">Name of the Sender:</label>
-      <input type="text" id="yourname" placeholder="Enter Your Name">
-
-      <!-- Small Left Positioned Submit Button -->
-      <button class="submit-btn" id="submitButton" onclick="generateCertificate()">Submit</button>
+    <!-- Cinematic Floral Edge Frame (Corners Only) -->
+    <div class="floral-frame">
+        <div class="rose top-left"></div>
+        <div class="rose top-right"></div>
+        <div class="rose bottom-left"></div>
+        <div class="rose bottom-right"></div>
     </div>
-  </div>
 
-  <!-- Marriage Certificate -->
-  <div class="certificate card" id="certificateCard" style="display:none;">
-    <h1>Certificate of Marriage</h1>
-    <h2>This certifies that</h2>
+    <!-- Global Canvas for Particles (Dust over background) -->
+    <canvas id="bg-canvas"></canvas>
 
-    <div class="names" id="namesDisplay"></div>
+    <div class="vignette"></div>
+    <div class="noise-overlay"></div>
 
-    <h2>are united in marriage</h2>
-
-    <p class="message">This bond, rooted deeply in unwavering love and mutual trust, is forever sealed—an enduring connection that will remain unbroken, no matter the passage of time or the obstacles we may face along the way.</p><br>
-
-    <div class="fingerprints">
-      <div>
-        <!-- Left Fingerprint (Submit Stamp) -->
-        <img src="https://cdn-icons-png.flaticon.com/512/125/125503.png" alt="Fingerprint">
-        <p id="senderName"></p>
-      </div>
-      <div>
-        <img src="https://cdn-icons-png.flaticon.com/512/125/125503.png" alt="Fingerprint">
-        <p id="yourName"></p>
-      </div>
+    <!-- Page Loader -->
+    <div id="loader">
+        <div class="loader-bloom"></div>
     </div>
-    <div class="footer-line"></div>
-    <p style="font-size:0.8rem; margin-top:10px; color:#444;">In witness whereof, this certificate is given.</p>
-  </div>
 
-  <!-- Wedding Sound (Audio) -->
-  <audio id="weddingAudio">
-    <source src="https://www.youtube.com/watch?v=d2h3n-zEbww&list=RDd2h3n-zEbww&start_radio=1">
-    Your browser does not support the audio element.
-  </audio>
+    <!-- Hidden Audio Element -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="assets/music/prettiest-to-me.mp3" type="audio/mpeg">
+        <!-- Fallback if file doesn't exist, JS will handle gracefully -->
+    </audio>
 
-  <script>
-    function generateCertificate() {
-      const sender = document.getElementById("sender").value || "Sender";
-      const yourname = document.getElementById("yourname").value || "You";
+    <main id="smooth-wrapper">
+        
+        <!-- SECTION 1: HERO -->
+        <section id="hero">
+            <h1 class="hero-title">The First,<br>But Never the Last</h1>
+            <div class="scroll-indicator">
+                <span>Scroll</span>
+                <div class="scroll-line"></div>
+            </div>
+        </section>
 
-      document.getElementById("formCard").style.display = "none";
-      document.getElementById("certificateCard").style.display = "block";
+        <!-- SECTION 2: MUSIC -->
+        <section id="music">
+            <div class="record-player-container reveal-up">
+                <div class="vinyl-wrapper" id="vinyl-btn">
+                    <div class="vinyl-record">
+                        <div class="vinyl-center">
+                            <div class="vinyl-hole"></div>
+                        </div>
+                    </div>
+                    <div class="tonearm">
+                        <div class="tonearm-head"></div>
+                    </div>
+                </div>
+                <div class="play-instruction">Press to Begin</div>
+            </div>
+        </section>
 
-      document.getElementById("namesDisplay").innerText = `${sender} & ${yourname}`;
-      document.getElementById("senderName").innerText = sender;
-      document.getElementById("yourName").innerText = yourname;
+        <!-- SECTION 3: MEMORY GALLERY -->
+        <section id="gallery">
+            <div class="gallery-container" id="gallery-container">
+                <!-- Center Video -->
+                <div class="center-video-wrapper cursor-hover">
+                    <video class="projector-video" autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1494972308805-463bc619d34e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80">
+                        <source src="placeholder.mp4" type="video/mp4">
+                    </video>
+                    <div class="projector-beam"></div>
+                </div>
+                <!-- Petals will be generated by JS to form a perfect responsive flower -->
+            </div>
+        </section>
 
-      // Play the wedding sound when the certificate is shown
-      document.getElementById("weddingAudio").play();
-    }
+        <!-- SECTION 4: INTERACTIVE LETTER -->
+        <section id="letter">
+            <div class="envelope-wrapper reveal-up" id="envelope-wrapper">
+                <div class="envelope">
+                    <div class="flap flap-left"></div>
+                    <div class="flap flap-right"></div>
+                    <div class="flap flap-bottom"></div>
+                    <div class="paper-container">
+                        <!-- Floral Corner SVG (Inline) -->
+                        <svg class="paper-decor decor-tl" viewBox="0 0 100 100" fill="var(--burgundy)">
+                            <path d="M10,0 C10,20 30,30 50,20 C40,40 20,50 0,50 C20,50 40,70 50,90 C50,70 70,50 90,50 C70,40 50,20 50,0 Z" opacity="0.5"/>
+                        </svg>
+                        <svg class="paper-decor decor-br" viewBox="0 0 100 100" fill="var(--burgundy)">
+                            <path d="M10,0 C10,20 30,30 50,20 C40,40 20,50 0,50 C20,50 40,70 50,90 C50,70 70,50 90,50 C70,40 50,20 50,0 Z" opacity="0.5"/>
+                        </svg>
 
-    // Adjust position of form if keyboard is visible
-    window.addEventListener('resize', function() {
-      const formCard = document.getElementById('formCard');
-      const submitButton = document.getElementById('submitButton');
-      const keyboardHeight = window.innerHeight - document.documentElement.clientHeight;
-      
-      // If keyboard is open, hide the submit button
-      if (keyboardHeight > 100) { // Assume keyboard is open
-        submitButton.style.display = 'none';
-      } else {
-        submitButton.style.display = 'block'; // Show the submit button when keyboard is closed
-      }
-    });
-  </script>
+                        <div class="letter-content" id="letter-content">
+                            <p class="cursive-text ink-reveal">Dear Uni,</p>
+                            <p class="body-text ink-reveal">
+                                I just want you to know how much I appreciate you. Thank you for always caring for me, for trusting me, and for making me feel special every single day.
+                            </p>
+                            <p class="body-text ink-reveal">
+                                I hope you always remember that you are someone very special to me. No matter what happens, I’ll always be here beside you. I’ll walk with you wherever life takes us, and I’ll always do my best to lead us toward what is right as the man who loves you.
+                            </p>
+                            <p class="body-text ink-reveal">
+                                I promise to take care of you and never leave you, no matter what challenges we face.
+                            </p>
+                            <p class="body-text ink-reveal" style="text-align: center; font-style: italic; margin: 3rem 0;">
+                                Always remember this...<br>
+                                This is only the first, never the last.
+                            </p>
+                            <p class="body-text ink-reveal">
+                                Mahal na mahal kita, Uni.
+                            </p>
+                            <div class="signature">
+                                <p class="cursive-text ink-reveal">Love,</p>
+                                <p class="cursive-text ink-reveal">Jerome</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flap flap-top"></div>
+                    <div class="wax-seal cursor-hover" id="wax-seal"></div>
+                </div>
+            </div>
+        </section>
 
+        <!-- SECTION 5: OUTRO -->
+        <section id="outro">
+            <h2 class="outro-text reveal-up">
+                Every beautiful story begins with a single page.
+                <span>Ours is only beginning.</span>
+            </h2>
+        </section>
+
+    </main>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox">
+        <button class="lightbox-close cursor-hover">&times;</button>
+        <button class="lightbox-prev cursor-hover">&#10094;</button>
+        <img id="lightbox-img" src="" alt="Memory">
+        <button class="lightbox-next cursor-hover">&#10095;</button>
+    </div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT
+         ========================================================================== -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            /* --- 1. SETUP LENIS (Awwwards Smooth Scroll) --- */
+            const lenis = new Lenis({
+                duration: 1.5,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Apple-like ease
+                direction: 'vertical',
+                gestureDirection: 'vertical',
+                smooth: true,
+                mouseMultiplier: 1,
+                smoothTouch: false,
+                touchMultiplier: 2,
+            });
+
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+            /* --- 3. PAGE LOAD ANIMATION --- */
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+                // Create a burst of particles on load
+                createParticleBurst(window.innerWidth/2, window.innerHeight/2, 50);
+            }, 1000);
+
+            /* --- 4. CANVAS PARTICLE SYSTEM (Dust System match to Image) --- */
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d', { alpha: true }); // Enable transparency so background shows through
+            let width, height;
+            let particles = [];
+
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor(x, y, isBurst = false) {
+                    this.x = x || Math.random() * width;
+                    this.y = y || Math.random() * height;
+                    // Smaller particles to match the "dust/stars" look in the reference image
+                    this.size = Math.random() * 1.5 + 0.2; 
+                    this.speedX = (Math.random() - 0.5) * (isBurst ? 5 : 0.5);
+                    this.speedY = (Math.random() - 0.5) * (isBurst ? 5 : 0.5) - (isBurst ? 0 : 0.2);
+                    this.life = isBurst ? 1 : Math.random() * 0.5 + 0.5;
+                    this.decay = isBurst ? Math.random() * 0.02 + 0.01 : 0;
+                    this.isBurst = isBurst;
+                    
+                    // Colors updated to match the pink/magenta dust in the reference image
+                    const colors = ['#ffffff', '#ff8fa3', '#c9184a', '#ff4d6d'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    
+                    if (this.isBurst) {
+                        this.life -= this.decay;
+                    } else {
+                        // Gently sway
+                        this.x += Math.sin(Date.now() * 0.001 + this.y) * 0.2;
+                        // Wrap around
+                        if (this.y < 0) this.y = height;
+                        if (this.x < 0) this.x = width;
+                        if (this.x > width) this.x = 0;
+                    }
+                }
+                draw() {
+                    ctx.globalAlpha = this.isBurst ? Math.max(0, this.life) : this.life * 0.5;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Initialize ambient particles (Increased to 200 for dustier look)
+            for(let i=0; i<200; i++) particles.push(new Particle());
+
+            function createParticleBurst(x, y, count) {
+                for(let i=0; i<count; i++) particles.push(new Particle(x, y, true));
+            }
+
+            function animateParticles() {
+                // Wipe canvas completely clear each frame so CSS layers shine through
+                ctx.clearRect(0, 0, width, height);
+
+                ctx.globalCompositeOperation = 'screen';
+                
+                for(let i = particles.length - 1; i >= 0; i--) {
+                    let p = particles[i];
+                    p.update();
+                    p.draw();
+                    if(p.isBurst && p.life <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+
+            /* --- 5. MUSIC SECTION LOGIC --- */
+            const vinylBtn = document.getElementById('vinyl-btn');
+            const audio = document.getElementById('bg-music');
+            let isPlaying = false;
+
+            vinylBtn.addEventListener('click', () => {
+                if (!isPlaying) {
+                    vinylBtn.classList.add('is-playing');
+                    // Attempt to play audio. Catch error if file is missing so site doesn't break.
+                    let playPromise = audio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(error => {
+                            console.log("Audio file placeholder missing, continuing experience smoothly.");
+                        });
+                    }
+                    isPlaying = true;
+
+                    // Visual feedback
+                    createParticleBurst(window.innerWidth/2, window.innerHeight/2, 100);
+                }
+            });
+
+            /* --- 6. DYNAMIC GALLERY LAYOUT (FLORAL COMPOSITION) --- */
+            // Using placeholder picsum images tailored for aesthetic
+            const galleryImages = [
+                'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=800&auto=format&fit=crop', // Rose
+                'https://images.unsplash.com/photo-1494972308805-463bc619d34e?q=80&w=800&auto=format&fit=crop', // Floral
+                'https://images.unsplash.com/photo-1548690417-646702fa1c94?q=80&w=800&auto=format&fit=crop', // Sunset
+                'https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=800&auto=format&fit=crop', // Coffee/Hands
+                'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=800&auto=format&fit=crop', // Couple silhouette
+                'https://images.unsplash.com/photo-1520106292534-71400bc79165?q=80&w=800&auto=format&fit=crop', // Ring/Detail
+                'https://images.unsplash.com/photo-1474552226712-ac0f0d61af3b?q=80&w=800&auto=format&fit=crop', // Nature
+                'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800&auto=format&fit=crop', // Wedding dress abstract
+                'https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=800&auto=format&fit=crop', // Vintage
+                'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop', // Hands holding
+                'https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=800&auto=format&fit=crop', // Spring
+                'https://images.unsplash.com/photo-1525258946800-98ccceac17dc?q=80&w=800&auto=format&fit=crop', // Architecture/elegant
+                'https://images.unsplash.com/photo-1533104816531-158ddb160b29?q=80&w=800&auto=format&fit=crop', // Stars
+                'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=800&auto=format&fit=crop', // Mountain cinematic
+                'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?q=80&w=800&auto=format&fit=crop'  // Fashion elegant
+            ];
+
+            const galleryContainer = document.getElementById('gallery-container');
+            const petals = [];
+            
+            // Generate 15 images
+            for(let i=0; i<15; i++) {
+                const el = document.createElement('div');
+                el.className = 'petal-img cursor-hover';
+                el.dataset.index = i;
+                
+                const inner = document.createElement('div');
+                inner.className = 'img-inner';
+                inner.style.backgroundImage = `url(${galleryImages[i]})`;
+                
+                el.appendChild(inner);
+                galleryContainer.appendChild(el);
+                petals.push(el);
+            }
+
+            function positionGallery() {
+                // Determine responsive radii based on screen size
+                const isMobile = window.innerWidth < 768;
+                const r1 = isMobile ? 32 : 28; // Inner ring radius %
+                const r2 = isMobile ? 55 : 45; // Outer ring radius %
+
+                petals.forEach((petal, i) => {
+                    const ring = i < 6 ? 1 : 2; // 6 inner, 9 outer
+                    const count = ring === 1 ? 6 : 9;
+                    const index = ring === 1 ? i : i - 6;
+                    
+                    // Add slight offset to outer ring to interleave
+                    const angleOffset = ring === 2 ? (Math.PI / count) : 0;
+                    const angle = (index / count) * Math.PI * 2 + angleOffset;
+                    
+                    const radius = ring === 1 ? r1 : r2;
+                    
+                    // Math logic for circular positioning centered at 50%, 50%
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
+                    
+                    // Add subtle random rotation for natural feel
+                    const rot = (Math.random() - 0.5) * 20;
+
+                    petal.style.left = `calc(50% + ${x}% - ${petal.offsetWidth/2}px)`;
+                    petal.style.top = `calc(50% + ${y}% - ${petal.offsetHeight/2}px)`;
+                    petal.style.transform = `rotate(${rot}deg)`;
+                });
+            }
+
+            // Reposition on load and resize
+            window.addEventListener('resize', () => {
+                // Debounce resize
+                clearTimeout(window.resizeTimer);
+                window.resizeTimer = setTimeout(positionGallery, 200);
+            });
+            // Initial positioning needs a slight delay to ensure CSS applied widths
+            setTimeout(positionGallery, 100);
+
+            /* --- 7. LIGHTBOX LOGIC --- */
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const btnClose = document.querySelector('.lightbox-close');
+            const btnPrev = document.querySelector('.lightbox-prev');
+            const btnNext = document.querySelector('.lightbox-next');
+            let currentImageIndex = 0;
+
+            function openLightbox(index) {
+                currentImageIndex = index;
+                lightboxImg.src = galleryImages[index];
+                lightbox.classList.add('active');
+                lenis.stop(); // Pause scroll while in lightbox
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove('active');
+                lenis.start();
+            }
+
+            function showNext() {
+                currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+                lightboxImg.src = galleryImages[currentImageIndex];
+            }
+
+            function showPrev() {
+                currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+                lightboxImg.src = galleryImages[currentImageIndex];
+            }
+
+            petals.forEach((petal, index) => {
+                petal.addEventListener('click', () => openLightbox(index));
+            });
+
+            btnClose.addEventListener('click', closeLightbox);
+            btnNext.addEventListener('click', showNext);
+            btnPrev.addEventListener('click', showPrev);
+
+            // Keyboard support
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('active')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') showNext();
+                if (e.key === 'ArrowLeft') showPrev();
+            });
+
+            // Swipe support
+            let touchStartX = 0;
+            lightbox.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+            lightbox.addEventListener('touchend', e => {
+                let touchEndX = e.changedTouches[0].screenX;
+                if (touchEndX < touchStartX - 50) showNext();
+                if (touchEndX > touchStartX + 50) showPrev();
+            });
+
+
+            /* --- 8. INTERACTIVE LETTER LOGIC --- */
+            const waxSeal = document.getElementById('wax-seal');
+            const envelopeWrapper = document.getElementById('envelope-wrapper');
+            const inkReveals = document.querySelectorAll('.ink-reveal');
+            let letterOpened = false;
+
+            waxSeal.addEventListener('click', () => {
+                if(letterOpened) return;
+                letterOpened = true;
+                
+                // Trigger CSS animations for envelope opening
+                envelopeWrapper.classList.add('is-open');
+                
+                // Recalculate layout height for Lenis smooth scroll
+                setTimeout(() => {
+                    lenis.resize();
+                    
+                    // Trigger handwriting reveals sequentially
+                    inkReveals.forEach((el, index) => {
+                        setTimeout(() => {
+                            el.classList.add('visible');
+                        }, 500 + (index * 800)); // 800ms delay between paragraphs
+                    });
+
+                    // Final bloom effect
+                    setTimeout(() => {
+                        createParticleBurst(window.innerWidth/2, window.innerHeight, 200);
+                    }, 500 + (inkReveals.length * 800));
+
+                }, 1500); // Wait for paper to slide out
+            });
+
+
+            /* --- 9. INTERSECTION OBSERVER (Scroll Reveals) --- */
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.2
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        
+                        // Special triggers
+                        if(entry.target.id === 'gallery') {
+                            galleryContainer.classList.add('bloom');
+                            positionGallery(); // Ensure position
+                        }
+
+                        // observer.unobserve(entry.target); // Keep observing if we want reverse anim, but usually one-way is better. Let's make it one-way.
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal-up, #gallery, .outro-text').forEach(el => {
+                observer.observe(el);
+            });
+
+        });
+    </script>
 </body>
 </html>
